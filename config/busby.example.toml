@@ -1,0 +1,19 @@
+[stop]
+agency = "NJ Transit"
+id = "11323"
+name = "PATERSON AVE AT MOZART ST"
+direction = "New York"
+routes = ["160", "163", "164"]
+timezone = "America/New_York"
+
+[feed]
+poll_seconds = 30
+stale_after_seconds = 60
+request_timeout_seconds = 10
+
+[display]
+fullscreen = true
+max_arrivals = 8
+minutes_as_due = 1
+show_clock = true
+show_last_updated = true

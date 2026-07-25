@@ -1,0 +1,75 @@
+# Raspberry Pi architecture
+
+## Proposed shape
+
+Busby should behave like an appliance rather than a general-purpose website.
+One Raspberry Pi owns data collection, caching, the local API, and the display.
+
+```text
+NJ Transit feeds
+       |
+       v
+Pi data adapter --> local cache --> local HTTP API --> kiosk display
+       |                 |                                |
+       +---------- health and freshness -----------------+
+```
+
+## Components
+
+### Data adapter
+
+- Fetches NJ Transit schedule, realtime arrival, and alert data.
+- Filters to stop 11323, New York direction, and routes 160/163/164.
+- Normalizes source records without changing their meaning.
+- Applies timeouts, bounded retries, and conservative polling.
+- Records the time of the last successful source update.
+
+### Local cache
+
+- Holds the latest normalized arrivals and alerts.
+- Preserves scheduled fallback data through network outages.
+- Uses atomic writes so power loss cannot leave a partial cache.
+- Does not store API credentials.
+
+### Local API
+
+- Serves arrivals, alerts, freshness, and device health on localhost.
+- Never exposes NJ Transit credentials.
+- Returns explicit realtime, scheduled, stale, and unavailable states.
+
+### Kiosk display
+
+- Runs full-screen in a browser launched by the Pi.
+- Orders trips by expected arrival.
+- Uses large type and does not rely on color alone.
+- Shows a visible last-updated time and degraded-data state.
+- Avoids maps, search, accounts, and unrelated routes in the first release.
+
+### Device services
+
+- A systemd service starts and supervises the Busby backend.
+- A kiosk service opens the display after the backend is healthy.
+- Both services restart after failures and start automatically after boot.
+
+## Configuration
+
+The stop, routes, direction, timezone, polling interval, and display behavior
+belong in device configuration. Secrets belong in environment variables or a
+root-readable environment file outside the repository.
+
+## Feed and display rules
+
+- Do not label data realtime when the last successful update is over one minute
+  old.
+- Preserve and display source destination text, including route variants.
+- Do not silently invent arrival estimates.
+- When realtime data is unavailable, label scheduled values explicitly.
+- When all sources are unavailable, show the last update time and a clear
+  service-unavailable state.
+
+## Initial technology direction
+
+A small Python service serving a static HTML/CSS/JavaScript display is a good
+fit for Raspberry Pi OS: it is easy to supervise with systemd, uses modest
+resources, and keeps the UI independent of NJ Transit credentials. The exact
+Python framework will be selected with the first executable slice.
