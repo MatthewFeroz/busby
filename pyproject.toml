@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "busby"
+version = "0.1.0"
+description = "Raspberry Pi CLI for NJ Transit arrivals at Paterson Ave and Mozart St"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+busby = "busby.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

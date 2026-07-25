@@ -43,15 +43,60 @@ display from the Pi. API credentials must never be exposed to the browser.
 ```text
 config/     Example device configuration
 docs/       Product and architecture notes
+src/busby/  GTFS indexer and command-line application
+tests/      Automated tests
 ```
 
-Application and deployment directories will be added with the first executable
-slice.
+## Command-line application
+
+Busby currently uses NJ Transit's public static GTFS feed. The output is
+scheduled data, not live predictions. Realtime data will be overlaid after API
+access is approved.
+
+Install locally:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e .
+```
+
+Download and index the latest schedule:
+
+```bash
+.venv/bin/busby refresh
+```
+
+Show upcoming departures:
+
+```bash
+.venv/bin/busby departures
+```
+
+Query a specific time or gather JSON:
+
+```bash
+.venv/bin/busby departures --at 2026-07-25T07:30:00 --window 90
+.venv/bin/busby departures --json
+```
+
+Inspect the cached feed:
+
+```bash
+.venv/bin/busby status
+```
+
+The GTFS ZIP and compact stop-specific index are stored in
+`~/.cache/busby` by default. Set `BUSBY_CACHE_DIR` or pass `--cache-dir` to
+change that location. Busby refreshes a cache older than 24 hours
+automatically.
+
+Run the tests:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -v
+```
 
 ## Getting started
-
-The repository currently contains the project foundation rather than an
-application runtime.
 
 - [Product brief](docs/product-brief.md)
 - [Raspberry Pi architecture](docs/architecture.md)

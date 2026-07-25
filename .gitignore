@@ -10,6 +10,7 @@ node_modules/
 vendor/
 dist/
 build/
+*.egg-info/
 coverage/
 .cache/
 .tmp/
@@ -34,4 +35,3 @@ venv/
 Thumbs.db
 *.swp
 *~
-

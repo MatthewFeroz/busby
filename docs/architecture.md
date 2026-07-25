@@ -18,7 +18,8 @@ Pi data adapter --> local cache --> local HTTP API --> kiosk display
 
 ### Data adapter
 
-- Fetches NJ Transit schedule, realtime arrival, and alert data.
+- Fetches the public NJ Transit static GTFS schedule now.
+- Will overlay realtime arrival and alert data after API access is approved.
 - Filters to stop 11323, New York direction, and routes 160/163/164.
 - Normalizes source records without changing their meaning.
 - Applies timeouts, bounded retries, and conservative polling.
@@ -69,7 +70,8 @@ root-readable environment file outside the repository.
 
 ## Initial technology direction
 
-A small Python service serving a static HTML/CSS/JavaScript display is a good
-fit for Raspberry Pi OS: it is easy to supervise with systemd, uses modest
-resources, and keeps the UI independent of NJ Transit credentials. The exact
-Python framework will be selected with the first executable slice.
+The first executable slice is a dependency-free Python command-line
+application. It downloads the official static GTFS ZIP, resolves MyBus stop
+number 11323 to GTFS stop ID 1301, and builds a compact local schedule index.
+This keeps repeated queries fast on a Raspberry Pi. A later local service and
+display can consume the CLI's JSON output while sharing the same data adapter.
