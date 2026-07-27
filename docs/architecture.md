@@ -14,6 +14,17 @@ Pi data adapter --> local cache --> local HTTP API --> kiosk display
        +---------- health and freshness -----------------+
 ```
 
+AdGuard Home remains a separate root-owned service. A small timer incrementally
+exports only aggregate YouTube and X/Twitter attempt counts:
+
+```text
+AdGuard query log --> focus exporter --> blocked-sites.json --> local API
+        (root only)                       (sanitized)          --> kiosk panel
+```
+
+The Busby web process never receives AdGuard credentials or permission to read
+the full DNS query log.
+
 ## Components
 
 ### Data adapter
@@ -45,6 +56,7 @@ Pi data adapter --> local cache --> local HTTP API --> kiosk display
 - Uses large type and does not rely on color alone.
 - Shows a visible last-updated time and degraded-data state.
 - Avoids maps, search, accounts, and unrelated routes in the first release.
+- Includes a compact Focus panel with today and seven-day blocked-site counts.
 
 ### Device services
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Busby</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="board">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">Paterson Ave at Mozart St · Stop 11323</p>
+          <h1>New York bound</h1>
+        </div>
+        <div class="clock" aria-label="Current time">
+          <strong id="clock">--:--</strong>
+          <span id="date">Loading</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="arrivals" aria-labelledby="arrivals-title">
+          <div class="section-heading">
+            <h2 id="arrivals-title">Next buses</h2>
+            <span class="data-badge">Scheduled</span>
+          </div>
+          <div id="arrival-list" class="arrival-list" aria-live="polite">
+            <div class="empty-state">Loading arrivals…</div>
+          </div>
+        </section>
+
+        <aside class="focus" aria-labelledby="focus-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Digital habits</p>
+              <h2 id="focus-title">Focus</h2>
+            </div>
+            <span id="focus-status" class="status-dot" title="Focus data status"></span>
+          </div>
+
+          <div class="focus-total">
+            <strong id="today-total">–</strong>
+            <span>attempts today</span>
+          </div>
+
+          <div class="site-counts">
+            <div>
+              <span>YouTube</span>
+              <strong id="today-youtube">–</strong>
+            </div>
+            <div>
+              <span>X / Twitter</span>
+              <strong id="today-twitter">–</strong>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-heading">
+              <span>Last 7 days</span>
+              <strong id="week-total">–</strong>
+            </div>
+            <div id="week-bars" class="week-bars" aria-label="Attempts over the last seven days"></div>
+          </div>
+
+          <p id="focus-note" class="focus-note">
+            Blocked DNS activity grouped into 10-minute windows.
+          </p>
+        </aside>
+      </div>
+
+      <footer>
+        <span id="board-status">Connecting to Busby…</span>
+        <span>Routes 160 · 163 · 164</span>
+      </footer>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

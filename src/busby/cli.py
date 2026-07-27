@@ -9,6 +9,7 @@ from typing import Any, Sequence
 from zoneinfo import ZoneInfo
 
 from busby import __version__
+from busby.focus import DEFAULT_FOCUS_FILE, load_focus_snapshot
 from busby.gtfs import (
     DEFAULT_SOURCE_URL,
     BusbyError,
@@ -89,6 +90,36 @@ def _parser() -> argparse.ArgumentParser:
         "status", help="Describe the local schedule cache"
     )
     status_parser.add_argument("--json", action="store_true", help="Emit JSON")
+
+    focus_parser = subparsers.add_parser(
+        "focus", help="Show the latest blocked-site attempt report"
+    )
+    focus_parser.add_argument(
+        "--focus-file",
+        default=str(DEFAULT_FOCUS_FILE),
+        help=f"Focus snapshot path (default: {DEFAULT_FOCUS_FILE})",
+    )
+    focus_parser.add_argument("--json", action="store_true", help="Emit JSON")
+
+    serve_parser = subparsers.add_parser(
+        "serve", help="Run the local Busby arrival-board display"
+    )
+    serve_parser.add_argument(
+        "--bind",
+        default="127.0.0.1",
+        help="Address to listen on (default: 127.0.0.1)",
+    )
+    serve_parser.add_argument(
+        "--port",
+        type=int,
+        default=8080,
+        help="HTTP port (default: 8080)",
+    )
+    serve_parser.add_argument(
+        "--focus-file",
+        default=str(DEFAULT_FOCUS_FILE),
+        help=f"Focus snapshot path (default: {DEFAULT_FOCUS_FILE})",
+    )
     return parser
 
 
@@ -181,6 +212,24 @@ def _departure_payload(
     }
 
 
+def _print_focus(payload: dict[str, Any]) -> None:
+    if not payload.get("available"):
+        print(f"Focus report unavailable: {payload['reason']}")
+        return
+    today = payload["today"]["attempts"]
+    period = payload["last_7_days"]["attempts"]
+    print(
+        f"Today: YouTube {today['youtube']}, "
+        f"X/Twitter {today['twitter']}, total {today['total']}"
+    )
+    print(
+        f"Last 7 days: YouTube {period['youtube']}, "
+        f"X/Twitter {period['twitter']}, total {period['total']}"
+    )
+    suffix = " (stale)" if payload.get("stale") else ""
+    print(f"Generated: {payload['generated_at']}{suffix}")
+
+
 def run(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     destination = cache_directory(args.cache_dir)
@@ -203,6 +252,28 @@ def run(argv: Sequence[str] | None = None) -> int:
             _print_refresh(index)
             print(f"Cache age: {_format_age(cache_age(index))}")
             print(f"Cache directory: {destination}")
+        return 0
+
+    if args.command == "focus":
+        payload = load_focus_snapshot(args.focus_file)
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            _print_focus(payload)
+        return 0
+
+    if args.command == "serve":
+        if not 1 <= args.port <= 65535:
+            raise BusbyError("--port must be between 1 and 65535.")
+        from busby.server import serve
+
+        serve(
+            cache_dir=destination,
+            focus_file=Path(args.focus_file),
+            source_url=args.source_url,
+            bind=args.bind,
+            port=args.port,
+        )
         return 0
 
     if args.command == "departures":
@@ -249,4 +320,3 @@ def main(argv: Sequence[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("busby: interrupted", file=sys.stderr)
         return 130
-

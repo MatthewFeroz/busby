@@ -85,6 +85,28 @@ Inspect the cached feed:
 .venv/bin/busby status
 ```
 
+Run the local arrival-board display:
+
+```bash
+.venv/bin/busby serve
+```
+
+Then open <http://127.0.0.1:8080>. The board shows scheduled departures and a
+small Focus panel with blocked YouTube and X/Twitter activity. The focus panel
+reads a sanitized snapshot; the web process never reads the root-only AdGuard
+query log.
+
+Generate or inspect the Focus snapshot:
+
+```bash
+sudo .venv/bin/blocked-site-attempts --stdout
+.venv/bin/busby focus
+```
+
+`blocked-site-attempts` incrementally reads only new AdGuard log entries after
+its first run. It groups blocked DNS retries within ten minutes as one
+approximate attempt and writes `/var/lib/busby/blocked-sites.json`.
+
 The GTFS ZIP and compact stop-specific index are stored in
 `~/.cache/busby` by default. Set `BUSBY_CACHE_DIR` or pass `--cache-dir` to
 change that location. Busby refreshes a cache older than 24 hours
@@ -95,6 +117,18 @@ Run the tests:
 ```bash
 PYTHONPATH=src python3 -m unittest discover -v
 ```
+
+## Raspberry Pi services
+
+Deployment files live in [`deploy/`](deploy/):
+
+- `busby.service` supervises the local display server on port 8080.
+- `busby-focus.timer` refreshes the sanitized Focus snapshot every five
+  minutes without repeatedly scanning the full AdGuard log.
+- `busby-kiosk.desktop` opens Chromium full-screen at the next desktop login.
+
+The deployed service uses a locked-down `busby` system account and keeps
+writable cache/state under `/var/lib/busby`.
 
 ## Getting started
 

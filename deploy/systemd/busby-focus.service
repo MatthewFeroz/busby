@@ -1,0 +1,16 @@
+[Unit]
+Description=Export AdGuard blocked-site counts for Busby
+After=AdGuardHome.service
+
+[Service]
+Type=oneshot
+User=root
+Group=busby
+UMask=0027
+ExecStart=/opt/busby/.venv/bin/blocked-site-attempts
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/AdGuardHome/data
+ReadWritePaths=/var/lib/busby

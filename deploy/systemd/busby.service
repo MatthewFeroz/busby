@@ -1,0 +1,21 @@
+[Unit]
+Description=Busby arrival-board display
+Wants=network-online.target busby-focus.timer
+After=network-online.target busby-focus.service
+
+[Service]
+Type=simple
+User=busby
+Group=busby
+Environment=BUSBY_CACHE_DIR=/var/lib/busby/cache
+ExecStart=/opt/busby/.venv/bin/busby serve --bind 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/busby
+
+[Install]
+WantedBy=multi-user.target

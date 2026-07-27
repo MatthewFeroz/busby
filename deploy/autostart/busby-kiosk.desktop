@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Busby Kiosk
+Comment=Open the local Busby arrival board full screen
+Exec=chromium --kiosk --noerrdialogs --disable-infobars --disable-session-crashed-bubble --disable-pinch http://127.0.0.1:8080
+Terminal=false
+X-GNOME-Autostart-enabled=true
