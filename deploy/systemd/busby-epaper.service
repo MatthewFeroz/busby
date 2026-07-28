@@ -1,0 +1,17 @@
+[Unit]
+Description=Refresh Busby on the Waveshare 13.3-inch K e-paper panel
+Requires=busby.service
+After=busby.service
+
+[Service]
+Type=oneshot
+User=busby
+Group=busby
+SupplementaryGroups=spi gpio
+ExecStart=/opt/busby/.venv/bin/busby-epaper
+TimeoutStartSec=90s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/busby

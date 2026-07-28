@@ -58,6 +58,12 @@ the full DNS query log.
 - Avoids maps, search, accounts, and unrelated routes in the first release.
 - Includes a compact Focus panel with today and seven-day blocked-site counts.
 
+For the Waveshare 13.3-inch K panel, a headless Chromium renderer captures the
+same local page at its native 960×680 resolution. The renderer converts the
+capture to one-bit monochrome, performs a full SPI refresh no more frequently
+than every five minutes, and returns the panel to deep sleep after every
+refresh.
+
 ### Device services
 
 - A systemd service starts and supervises the Busby backend.

@@ -130,6 +130,25 @@ Deployment files live in [`deploy/`](deploy/):
 The deployed service uses a locked-down `busby` system account and keeps
 writable cache/state under `/var/lib/busby`.
 
+## Waveshare 13.3-inch K e-paper
+
+The e-paper renderer targets the 960×680 black-and-white Waveshare
+13.3-inch K panel. It captures the local Busby board with Chromium, converts it
+to a crisp one-bit PNG, performs a full display refresh, and puts the panel
+back into deep sleep.
+
+Create a preview without touching the hardware:
+
+```bash
+.venv/bin/busby-epaper --render-only
+```
+
+The deployment includes `busby-epaper.service` and a five-minute timer. The
+timer is intentionally not enabled by installation: first seat the HAT on the
+Pi's 40-pin header with the power disconnected, verify its orientation, and
+run one manual refresh. Five minutes is above Waveshare's documented minimum
+180-second refresh interval.
+
 ## Getting started
 
 - [Product brief](docs/product-brief.md)
