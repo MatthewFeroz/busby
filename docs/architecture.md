@@ -62,7 +62,8 @@ For the Waveshare 13.3-inch K panel, a headless Chromium renderer captures the
 same local page at its native 960×680 resolution. The renderer converts the
 capture to one-bit monochrome, performs a full SPI refresh no more frequently
 than every five minutes, and returns the panel to deep sleep after every
-refresh.
+refresh. A recurring timer schedules the next update five minutes after the
+previous update completes.
 
 ### Device services
 

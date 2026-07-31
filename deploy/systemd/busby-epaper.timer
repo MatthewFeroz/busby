@@ -1,9 +1,10 @@
 [Unit]
-Description=Refresh the Busby e-paper display every five minutes
+Description=Continuously refresh the Busby e-paper display
 
 [Timer]
+Unit=busby-epaper.service
 OnBootSec=3min
-OnUnitActiveSec=5min
+OnUnitInactiveSec=5min
 AccuracySec=15s
 Persistent=true
 

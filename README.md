@@ -42,6 +42,8 @@ display from the Pi. API credentials must never be exposed to the browser.
 
 ```text
 config/     Example device configuration
+deploy/     Raspberry Pi service and kiosk units
+hardware/   Waveshare panel and Raspberry Pi enclosure model
 docs/       Product and architecture notes
 src/busby/  GTFS indexer and command-line application
 tests/      Automated tests
@@ -143,11 +145,12 @@ Create a preview without touching the hardware:
 .venv/bin/busby-epaper --render-only
 ```
 
-The deployment includes `busby-epaper.service` and a five-minute timer. The
-timer is intentionally not enabled by installation: first seat the HAT on the
-Pi's 40-pin header with the power disconnected, verify its orientation, and
-run one manual refresh. Five minutes is above Waveshare's documented minimum
-180-second refresh interval.
+The deployment includes `busby-epaper.service` and a continuous timer. After
+each completed panel update, the timer waits five minutes and starts the next
+one. The timer is intentionally not enabled by installation: first seat the
+HAT on the Pi's 40-pin header with the power disconnected, verify its
+orientation, and run one manual refresh. Five minutes is above Waveshare's
+documented minimum 180-second refresh interval.
 
 ## Getting started
 

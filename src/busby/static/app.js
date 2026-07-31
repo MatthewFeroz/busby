@@ -12,6 +12,10 @@ const els = {
   focusNote: document.querySelector("#focus-note"),
 };
 
+const BOARD_REFRESH_MS = 30000;
+const BOARD_REQUEST_TIMEOUT_MS = 15000;
+let boardRefreshTimer;
+
 function updateClock() {
   const now = new Date();
   els.clock.textContent = new Intl.DateTimeFormat("en-US", {
@@ -107,8 +111,18 @@ function renderFocus(focus) {
 }
 
 async function refreshBoard() {
+  window.clearTimeout(boardRefreshTimer);
+  const controller = new AbortController();
+  const requestTimeout = window.setTimeout(
+    () => controller.abort(),
+    BOARD_REQUEST_TIMEOUT_MS,
+  );
+
   try {
-    const response = await fetch("/api/board", { cache: "no-store" });
+    const response = await fetch("/api/board", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
     const payload = await response.json();
     if (!response.ok) {
       throw new Error(payload.error || "Busby data is unavailable");
@@ -125,14 +139,20 @@ async function refreshBoard() {
           second: "2-digit",
         }).format(updated)} · scheduled GTFS`;
   } catch (error) {
+    const message =
+      error.name === "AbortError"
+        ? "The arrival update timed out."
+        : error.message;
     els.arrivals.innerHTML =
-      `<div class="empty-state error">${escapeHtml(error.message)}</div>`;
+      `<div class="empty-state error">${escapeHtml(message)}</div>`;
     els.boardStatus.className = "error";
     els.boardStatus.textContent = "Busby is trying to reconnect…";
+  } finally {
+    window.clearTimeout(requestTimeout);
+    boardRefreshTimer = window.setTimeout(refreshBoard, BOARD_REFRESH_MS);
   }
 }
 
 updateClock();
 refreshBoard();
 setInterval(updateClock, 1000);
-setInterval(refreshBoard, 30000);
