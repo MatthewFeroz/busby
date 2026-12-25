@@ -114,6 +114,11 @@ The GTFS ZIP and compact stop-specific index are stored in
 change that location. Busby refreshes a cache older than 24 hours
 automatically.
 
+The GTFS feed lists normal weekday service on holidays, so each refresh also
+reads NJ Transit's [holiday service guide](https://www.njtransit.com/holiday-service-guide)
+and uses the Saturday, Sunday, or no-service level published for each route.
+On days with a special timetable, the board warns that times may be wrong.
+
 Run the tests:
 
 ```bash

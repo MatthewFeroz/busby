@@ -12,6 +12,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from busby.focus import DEFAULT_FOCUS_FILE, load_focus_snapshot
+from busby.holidays import holiday_notice
 from busby.gtfs import (
     DEFAULT_SOURCE_URL,
     BusbyError,
@@ -70,7 +71,7 @@ class BoardData:
                 "data_kind": "scheduled",
                 "cache_refreshed": refreshed,
                 "cache_age_seconds": max(0, int(age.total_seconds())),
-                "warning": warning,
+                "warning": warning or holiday_notice(index, now.date()),
                 "stop": index["stop"],
                 "filters": index["filters"],
                 "departures": rows,

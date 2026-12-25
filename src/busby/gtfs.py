@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
+from busby.holidays import HolidayServiceError, holiday_service
+
 DEFAULT_SOURCE_URL = "https://www.njtransit.com/bus_data.zip"
 DEFAULT_STOP_CODE = "11323"
 DEFAULT_STOP_NAME = "PATERSON AVE AT MOZART ST"
@@ -22,7 +24,8 @@ DEFAULT_DIRECTION_ID = "0"
 DEFAULT_TIMEZONE = "America/New_York"
 INDEX_FILENAME = "schedule.json"
 ZIP_FILENAME = "bus_data.zip"
-INDEX_VERSION = 1
+INDEX_VERSION = 2
+WEEKEND_LEVELS = {"Saturday": 5, "Sunday": 6}
 
 
 class BusbyError(RuntimeError):
@@ -246,6 +249,7 @@ def refresh(
     try:
         _download(source_url, zip_temp)
         index = build_index(zip_temp, source_url=source_url)
+        index["holiday_service"] = _latest_holiday_service(destination)
         with index_temp.open("w", encoding="utf-8") as output:
             json.dump(index, output, indent=2, sort_keys=True)
             output.write("\n")
@@ -255,6 +259,16 @@ def refresh(
     finally:
         zip_temp.unlink(missing_ok=True)
         index_temp.unlink(missing_ok=True)
+
+
+def _latest_holiday_service(destination: Path) -> dict[str, dict[str, str]]:
+    try:
+        return holiday_service(DEFAULT_ROUTES)
+    except HolidayServiceError:
+        try:
+            return load_index(destination).get("holiday_service", {})
+        except BusbyError:
+            return {}
 
 
 def write_index(index: dict[str, Any], destination: Path) -> None:
@@ -349,6 +363,21 @@ def _service_is_active(index: dict[str, Any], service_id: str, day: date) -> boo
     return active
 
 
+def _timetable_day(index: dict[str, Any], route: str, day: date) -> date | None:
+    level = index.get("holiday_service", {}).get(day.isoformat(), {}).get(route)
+    if level == "No Service":
+        return None
+    if level not in WEEKEND_LEVELS:
+        return day
+    upcoming = day + timedelta(days=(WEEKEND_LEVELS[level] - day.weekday()) % 7)
+    services = {
+        item["service_id"] for item in index["schedule"] if item["route"] == route
+    }
+    if any(_service_is_active(index, service, upcoming) for service in services):
+        return upcoming
+    return upcoming - timedelta(days=7)
+
+
 def departures(
     index: dict[str, Any],
     *,
@@ -381,9 +410,16 @@ def departures(
     seen: set[tuple[str, str]] = set()
     for service_day in service_days:
         midnight = datetime.combine(service_day, time.min, tzinfo=zone)
+        timetable_days = {
+            route: _timetable_day(index, route, service_day)
+            for route in {item["route"] for item in index["schedule"]}
+        }
         for item in index["schedule"]:
             service_id = item["service_id"]
-            if not _service_is_active(index, service_id, service_day):
+            timetable_day = timetable_days[item["route"]]
+            if timetable_day is None or not _service_is_active(
+                index, service_id, timetable_day
+            ):
                 continue
             departure = midnight + _parse_gtfs_time(item["departure_time"])
             if departure < at or departure > end:
