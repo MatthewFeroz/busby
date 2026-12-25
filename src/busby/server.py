@@ -18,6 +18,7 @@ from busby.gtfs import (
     cache_age,
     departures,
     ensure_index,
+    holiday_notice,
     load_index,
 )
 
@@ -70,7 +71,7 @@ class BoardData:
                 "data_kind": "scheduled",
                 "cache_refreshed": refreshed,
                 "cache_age_seconds": max(0, int(age.total_seconds())),
-                "warning": warning,
+                "warning": warning or holiday_notice(index, now.date()),
                 "stop": index["stop"],
                 "filters": index["filters"],
                 "departures": rows,
