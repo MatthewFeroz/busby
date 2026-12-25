@@ -76,6 +76,7 @@ def update_state(
     *,
     client: str,
     quiet_window: timedelta,
+    now: datetime,
 ) -> dict[str, Any]:
     try:
         source_stat = query_log.stat()
@@ -145,7 +146,7 @@ def update_state(
         for service, timestamp in last_events.items()
     }
 
-    keep_after = datetime.now().astimezone().date() - timedelta(days=120)
+    keep_after = now.date() - timedelta(days=120)
     state["daily"] = {
         day: values
         for day, values in state["daily"].items()
@@ -225,13 +226,14 @@ def export(
     quiet_window_minutes: int,
     now: datetime | None = None,
 ) -> dict[str, Any]:
+    current = now or datetime.now().astimezone()
     state = update_state(
         query_log,
         _load_state(state_path),
         client=client,
         quiet_window=timedelta(minutes=quiet_window_minutes),
+        now=current,
     )
-    current = now or datetime.now().astimezone()
     snapshot = build_snapshot(
         state,
         now=current,
