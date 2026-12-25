@@ -18,9 +18,11 @@ from busby.gtfs import (
     BusbyError,
     cache_age,
     departures,
-    ensure_index,
     load_index,
+    refresh,
 )
+
+MAX_CACHE_AGE = timedelta(hours=24)
 
 
 class BoardData:
@@ -35,6 +37,22 @@ class BoardData:
         self.focus_file = focus_file
         self.source_url = source_url
         self._lock = threading.Lock()
+        self._refresh_thread: threading.Thread | None = None
+        self._refresh_error: str | None = None
+
+    def _refresh_in_background(self) -> None:
+        if self._refresh_thread and self._refresh_thread.is_alive():
+            return
+        self._refresh_thread = threading.Thread(target=self._refresh, daemon=True)
+        self._refresh_thread.start()
+
+    def _refresh(self) -> None:
+        try:
+            refresh(self.cache_dir, source_url=self.source_url)
+        except Exception as exc:
+            self._refresh_error = f"Schedule refresh failed: {exc}"
+        else:
+            self._refresh_error = None
 
     def payload(self) -> tuple[dict[str, Any], int]:
         zone = ZoneInfo("America/New_York")
@@ -44,16 +62,12 @@ class BoardData:
 
         with self._lock:
             try:
-                index, refreshed = ensure_index(
-                    self.cache_dir,
-                    source_url=self.source_url,
-                    max_age=timedelta(hours=24),
-                )
-            except BusbyError as exc:
+                index = load_index(self.cache_dir)
+            except BusbyError:
                 try:
-                    index = load_index(self.cache_dir)
-                    warning = f"Schedule refresh failed: {exc}"
-                except BusbyError:
+                    index = refresh(self.cache_dir, source_url=self.source_url)
+                    refreshed = True
+                except BusbyError as exc:
                     return (
                         {
                             "as_of": now.isoformat(),
@@ -62,6 +76,9 @@ class BoardData:
                         },
                         HTTPStatus.SERVICE_UNAVAILABLE,
                     )
+            if cache_age(index) > MAX_CACHE_AGE:
+                warning = self._refresh_error
+                self._refresh_in_background()
 
         rows = departures(index, at=now, window_minutes=180, limit=8)
         age = cache_age(index)
