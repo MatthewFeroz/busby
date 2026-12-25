@@ -24,7 +24,7 @@ DEFAULT_DIRECTION_ID = "0"
 DEFAULT_TIMEZONE = "America/New_York"
 INDEX_FILENAME = "schedule.json"
 ZIP_FILENAME = "bus_data.zip"
-INDEX_VERSION = 1
+INDEX_VERSION = 2
 WEEKEND_LEVELS = {"Saturday": 5, "Sunday": 6}
 
 
