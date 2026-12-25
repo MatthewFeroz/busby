@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from busby.gtfs import build_index, departures, holiday_notice, refresh
-from busby.holidays import GUIDE_URL, HolidayServiceError, holiday_service
+from busby.gtfs import build_index, departures, refresh
+from busby.holidays import GUIDE_URL, HolidayServiceError, holiday_notice, holiday_service
 from tests.test_gtfs import _fixture_zip
 
 HOLIDAY_URL = "https://www.njtransit.com/bus-holiday-schedules/christmas-day-12252026"

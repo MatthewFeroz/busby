@@ -12,13 +12,13 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from busby.focus import DEFAULT_FOCUS_FILE, load_focus_snapshot
+from busby.holidays import holiday_notice
 from busby.gtfs import (
     DEFAULT_SOURCE_URL,
     BusbyError,
     cache_age,
     departures,
     ensure_index,
-    holiday_notice,
     load_index,
 )
 

@@ -5,7 +5,7 @@ import urllib.request
 from datetime import date
 from html.parser import HTMLParser
 from http.client import HTTPException
-from typing import Iterable
+from typing import Any, Iterable
 from urllib.parse import urljoin
 
 GUIDE_URL = "https://www.njtransit.com/holiday-service-guide"
@@ -76,3 +76,13 @@ def holiday_service(routes: Iterable[str]) -> dict[str, dict[str, str]]:
         if levels:
             service[holiday.isoformat()] = levels
     return service
+
+
+def holiday_notice(index: dict[str, Any], day: date) -> str | None:
+    levels = index.get("holiday_service", {}).get(day.isoformat(), {})
+    if set(levels.values()) <= {"Weekday", "Saturday", "Sunday", "No Service"}:
+        return None
+    return (
+        "NJ Transit has a special holiday schedule today. "
+        "These times may be wrong; check njtransit.com."
+    )

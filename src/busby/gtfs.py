@@ -378,16 +378,6 @@ def _timetable_day(index: dict[str, Any], route: str, day: date) -> date | None:
     return upcoming - timedelta(days=7)
 
 
-def holiday_notice(index: dict[str, Any], day: date) -> str | None:
-    levels = index.get("holiday_service", {}).get(day.isoformat(), {})
-    if set(levels.values()) <= {"Weekday", "Saturday", "Sunday", "No Service"}:
-        return None
-    return (
-        "NJ Transit has a special holiday schedule today. "
-        "These times may be wrong; check njtransit.com."
-    )
-
-
 def departures(
     index: dict[str, Any],
     *,
